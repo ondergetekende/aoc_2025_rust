@@ -4,38 +4,34 @@ pub trait Part2 {
     fn part2(&self) -> String;
 }
 
-fn find_funny_numbers(range: &crate::puzzle::IdRange) -> Vec<u64> {
-    (range.start..=range.end)
-        .into_iter()
-        .filter(|&candidate| {
-            let digit_count = 1 + (candidate as f64).log10().floor() as u32;
+fn find_funny_numbers(range: &crate::puzzle::IdRange) -> impl Iterator<Item = u64> {
+    (range.start..=range.end).into_iter().filter(|&candidate| {
+        let digit_count = 1 + (candidate).ilog10();
 
-            for chunk_size in 1..=digit_count / 2 {
-                if !digit_count.is_multiple_of(chunk_size) {
-                    continue;
-                }
-
-                // find the last N digits
-                let trail = candidate % 10u64.pow(chunk_size);
-
-                let mut z = trail;
-                for _ in 0..(digit_count / chunk_size - 1) {
-                    z = z * 10u64.pow(chunk_size) + trail;
-                }
-                if z == candidate {
-                    return true;
-                }
+        for chunk_size in 1..=digit_count / 2 {
+            if !digit_count.is_multiple_of(chunk_size) {
+                continue;
             }
-            false
-        })
-        .collect()
+
+            // find the last N digits
+            let trail = candidate % 10u64.pow(chunk_size);
+            let base = candidate / 10u64.pow(chunk_size);
+            let repeat_count = digit_count / chunk_size;
+
+            let repeated = (1..repeat_count).fold(trail, |partial, _| partial * base + trail);
+            if repeated == candidate {
+                return true;
+            }
+        }
+        false
+    })
 }
 
 impl Part2 for PuzzleInput {
     fn part2(&self) -> String {
         self.ranges
             .iter()
-            .map(|range| find_funny_numbers(range).into_iter().sum::<u64>())
+            .flat_map(find_funny_numbers)
             .sum::<u64>()
             .to_string()
     }

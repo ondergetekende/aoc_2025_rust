@@ -4,19 +4,18 @@ pub trait Part1 {
     fn part1(&self) -> String;
 }
 
-fn find_funny_numbers(range: &crate::puzzle::IdRange) -> Vec<u64> {
-    dbg!("Initial range: {:?}", range);
+fn find_funny_numbers(range: &crate::puzzle::IdRange) -> impl Iterator<Item = u64> {
     let mut start = range.start;
     let mut end = range.end;
-    let mut magnitude_start = 1 + (range.start as f64).log10().floor() as u32;
-    let mut magnitude_end = 1 + (range.end as f64).log10().floor() as u32;
+    let mut magnitude_start = 1 + (range.start ).ilog10();
+    let mut magnitude_end = 1 + (range.end ).ilog10();
 
     if !magnitude_start.is_multiple_of(2) {
         start = 10u64.pow(magnitude_start);
         magnitude_start += 1;
     }
     if !magnitude_end.is_multiple_of(2) {
-        end = 10u64.pow(magnitude_end-1) - 1;
+        end = 10u64.pow(magnitude_end - 1) - 1;
         magnitude_end -= 1;
     }
     assert!(
@@ -30,23 +29,21 @@ fn find_funny_numbers(range: &crate::puzzle::IdRange) -> Vec<u64> {
     let start_at = start / pow_hm;
     let stop_at = end / pow_hm;
 
-    (start_at..=stop_at)
-        .into_iter()
-        .filter_map(|candidate| {
-            let expanded_candidate = candidate * pow_hm + candidate;
-            if expanded_candidate >= range.start && expanded_candidate <= range.end {
-                Some(expanded_candidate)
-            } else {
-                None
-            }
-        })
-        .collect::<Vec<u64>>()
+    (start_at..=stop_at).filter_map(move |candidate| {
+        let expanded_candidate = candidate * pow_hm + candidate;
+        if expanded_candidate >= range.start && expanded_candidate <= range.end {
+            Some(expanded_candidate)
+        } else {
+            None
+        }
+    })
 }
 
 impl Part1 for PuzzleInput {
     fn part1(&self) -> String {
-        self.ranges.iter()
-            .map(|range| find_funny_numbers(range).into_iter().sum::<u64>())
+        self.ranges
+            .iter()
+            .flat_map(find_funny_numbers)
             .sum::<u64>()
             .to_string()
     }
