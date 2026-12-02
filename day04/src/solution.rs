@@ -28,9 +28,8 @@ pub fn part1(input: PuzzleInput) -> Option<String> {
 
 pub fn part2(mut input: PuzzleInput) -> Option<String> {
     let mut removed = 0;
-    let mut previous_removed = i32::MIN;
-    while removed != previous_removed {
-        previous_removed = removed;
+    loop {
+        let previous_removed = removed;
 
         // Collect all coordinates of floor tiles that can be eliminated this round.
         let eliminatable = input
@@ -49,6 +48,9 @@ pub fn part2(mut input: PuzzleInput) -> Option<String> {
             input.floor[coord] = FloorTile::Empty;
             removed += 1;
         });
+        if removed == previous_removed {
+            break;
+        }
     }
     Some(removed.to_string())
 }
@@ -78,6 +80,6 @@ mod tests {
         let input = PuzzleInput::read_input("input.txt").expect("Need input.txt");
 
         assert_eq!(part1(input.clone()), Some("1351".to_string()));
-        assert_eq!(part2(input), None);
+        assert_eq!(part2(input), Some("8345".to_string()));
     }
 }
