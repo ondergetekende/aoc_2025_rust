@@ -18,38 +18,33 @@ fn best_combined_joltage(input: &[Joltage], length: usize) -> u64 {
     let candidates = &input[0..=input.len() - length];
     let (first_idx, first_joltage) = candidates
         .iter()
+        .copied()
         .enumerate()
-        .rev() // When equal prioritize earlier candidates, as max_by_key will pick the last one otherwise
-        .max_by_key(|(_idx, joltage)| *joltage)
+        .rev() // When equal, prioritize earlier candidates, max_by_key will pick the last one otherwise
+        .max_by_key(|&(_idx, joltage)| joltage)
         .unwrap();
 
     // Find the best joltage for the remaining slice
     let second_joltage = best_combined_joltage(&input[first_idx + 1..], length - 1);
 
     // Combine the first battery's joltage with the best of the remaining slice.
-    (*first_joltage as u64) * 10u64.pow(length as u32 - 1) + second_joltage
+    (first_joltage as u64) * 10u64.pow(length as u32 - 1) + second_joltage
+}
+
+fn solve_for_length(input: PuzzleInput, length: usize) -> u64 {
+    input
+        .banks
+        .iter()
+        .map(|bank| best_combined_joltage(&bank.batteries, length))
+        .sum::<u64>()
 }
 
 pub fn part1(input: PuzzleInput) -> Option<String> {
-    Some(
-        input
-            .banks
-            .iter()
-            .map(|bank| best_combined_joltage(&bank.batteries, 2))
-            .sum::<u64>()
-            .to_string(),
-    )
+    Some(solve_for_length(input, 2).to_string())
 }
 
 pub fn part2(input: PuzzleInput) -> Option<String> {
-    Some(
-        input
-            .banks
-            .iter()
-            .map(|bank| best_combined_joltage(&bank.batteries, 12))
-            .sum::<u64>()
-            .to_string(),
-    )
+    Some(solve_for_length(input, 12).to_string())
 }
 
 #[cfg(test)]
