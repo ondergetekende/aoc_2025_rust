@@ -26,7 +26,19 @@ pub fn part1(mut input: PuzzleInput) -> Option<String> {
     input
         .ids
         .iter()
-        .filter(|id| merged_ranges.iter().any(|range| range.contains(id)))
+        .filter(|id| {
+            merged_ranges
+                .binary_search_by(|range| {
+                    if *id < range.start() {
+                        std::cmp::Ordering::Greater
+                    } else if *id > range.end() {
+                        std::cmp::Ordering::Less
+                    } else {
+                        std::cmp::Ordering::Equal
+                    }
+                })
+                .is_ok()
+        })
         .count()
         .to_string()
         .into()
