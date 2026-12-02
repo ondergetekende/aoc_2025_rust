@@ -367,6 +367,58 @@ impl<'a, T> ExactSizeIterator for CoordinateIterMut<'a, T> {
 }
 
 // ================================
+// Grid coordinate iterator implementations.
+
+impl<T> Grid<T> {
+    /// Returns an iterator over all coordinates in the grid.
+    pub fn coordinates(&self) -> impl Iterator<Item = Coordinate> {
+        CoordinateIterator {
+            width: self.width,
+            start: 0,
+            end: self.width * self.height,
+        }
+    }
+}
+
+struct CoordinateIterator {
+    width: usize,
+    start: usize,
+    end: usize,
+}
+
+impl Iterator for CoordinateIterator {
+    type Item = Coordinate;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.start >= self.end {
+            return None;
+        }
+        let x = self.start % self.width;
+        let y = self.start / self.width;
+        self.start += 1;
+        Some(Coordinate::new(x as isize, y as isize))
+    }
+}
+
+impl ExactSizeIterator for CoordinateIterator {
+    fn len(&self) -> usize {
+        self.end - self.start
+    }
+}
+
+impl DoubleEndedIterator for CoordinateIterator {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        if self.start >= self.end {
+            return None;
+        }
+        self.end -= 1;
+        let x = self.end % self.width;
+        let y = self.end / self.width;
+        Some(Coordinate::new(x as isize, y as isize))
+    }
+}
+
+// ================================
 // Grid indexing and mutable indexing implementations.
 
 /// Indexing into the grid.
