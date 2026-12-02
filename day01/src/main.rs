@@ -1,29 +1,21 @@
-use puzzle_part1::Part1;
-use puzzle_part2::Part2;
-
-pub mod puzzle;
-pub mod puzzle_parse;
-pub mod puzzle_part1;
-pub mod puzzle_part2;
+use day01::{puzzle::PuzzleInput, solution};
 
 fn main() {
-    // The input is read at run time. A missing file is a user error, not a crash.
-    let puzzle_input = match puzzle::read_input("input.txt") {
-        Ok(input) => input,
-        Err(err) => {
-            eprintln!("Cannot read input.txt: {err}");
-            std::process::exit(1);
-        }
-    };
+    for (name, puzzle) in PuzzleInput::iterate_parsed_inputs() {
+        match puzzle {
+            Ok(puzzle) => {
+                let solution_part1 = solution::part1(puzzle.clone());
+                let solution_part2 = solution::part2(puzzle);
 
-    // Solve the puzzle for the given input
-    match puzzle::PuzzleInput::try_from(puzzle_input.as_str()) {
-        Err(e) => {
-            println!("Error: {e:?}");
+                println!(
+                    "{name:<20}{s1:<20}{s2:<20}",
+                    s1 = solution_part1.as_deref().unwrap_or("<no solution>"),
+                    s2 = solution_part2.as_deref().unwrap_or("<no solution>"),
+                );
+            }
+            Err(e) => {
+                println!("{name:<20}<parse error> {e}");
+            }
         }
-        Ok(input) => {
-            println!("day01 - part 1: {}", input.part1());
-            println!("day01 - part 2: {}", input.part2());
-        }
-    };
+    }
 }
