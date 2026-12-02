@@ -29,22 +29,34 @@ understands the code and its trade-offs, not that more puzzles are completed.
 
 This means, that by the time the author requests a review from an LLM agent, the puzzle input has been parsed, both parts of the puzzle have been implemented and verified with AOC, and the final code is committed to git.
 
+## Review methodology
 
-## Review to teach
+Read the submitted solution and relevant tests in the folder for the day being reviewed. If everything in that folder is committed to git, these have already been verified to be correct, and they can be reviewed as a whole (unless specified otherwise).
 
-1. Read the submitted solution and relevant tests. When reviewing, these have 
-   already been verified to be correct.
-2. Focus on teaching idiomatic Rust and best practices. Explain their relevance 
-   and how they improve the code.
-3. Within scope: idiomatic Rust, testability, performance, crash resilience, and
-   code clarity.
-4. Outside of scope: puzzle-specific algorithms, answers, and spoilers.
-5. The puzzles are known to have ambiguous cases where multiple solutions may 
-   exist. This is always disambiguated by the puzzle's input, but that may not be obvious from the code alone. Handling invalid or ambiguous inputs correctly is out of scope.
+Review to teach. This is the core of your task: make sure the review leads to a skill gain for the author, not just a list of corrections.
 
-Assume an experienced programmer learning Rust, not a programming beginner.
+In scope: 
+* idiomatic Rust
+* testability
+* performance
+* crash resilience
+* code clarity
+
+Not in scope: 
+* puzzle-specific algorithms
+* answers
+* spoilers
+* handling ambiguous or invalid inputs
+
+Assume an experienced programmer learning Rust.
 Prefer clear explanations over cleverness or production-scale abstractions.
 Leave the author in control of which suggestions to explore and when to stop.
+
+When findings are minimal, still try to provide a teaching moment. For example:
+
+* Highlighting code that is already idiomatic, clear, and well-structured.
+* Explain how the code would differ if this weren't a trowaway puzzle solution.
+* Suggesting alternative approaches or improvements that could be made if the code were intended for production use.
 
 ## Environment
 
