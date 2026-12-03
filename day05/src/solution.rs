@@ -1,13 +1,13 @@
 use crate::puzzle::{Id, PuzzleInput};
 
 fn build_range_lookup(
-    ranges: &mut [std::ops::RangeInclusive<i64>],
-) -> Vec<std::ops::RangeInclusive<i64>> {
-    let mut merged_ranges = Vec::<std::ops::RangeInclusive<i64>>::new();
+    mut ranges: Vec<std::ops::RangeInclusive<Id>>,
+) -> Vec<std::ops::RangeInclusive<Id>> {
+    let mut merged_ranges = Vec::<std::ops::RangeInclusive<Id>>::new();
 
     ranges.sort_by_key(|r| *r.start());
 
-    for range in ranges {
+    for range in ranges.into_iter() {
         let end = *range.end();
         if let Some(last) = merged_ranges.last_mut()
             && *last.end() >= *range.start()
@@ -15,42 +15,44 @@ fn build_range_lookup(
             *last = *last.start()..=*last.end().max(&end);
             continue;
         }
-        merged_ranges.push(range.clone());
+        merged_ranges.push(range);
     }
     merged_ranges
 }
 
-pub fn part1(mut input: PuzzleInput) -> Option<String> {
-    let merged_ranges = build_range_lookup(&mut input.ranges);
+pub fn part1(input: PuzzleInput) -> Option<String> {
+    let merged_ranges = build_range_lookup(input.ranges);
 
-    input
-        .ids
-        .iter()
-        .filter(|id| {
-            merged_ranges
-                .binary_search_by(|range| {
-                    if *id < range.start() {
-                        std::cmp::Ordering::Greater
-                    } else if *id > range.end() {
-                        std::cmp::Ordering::Less
-                    } else {
-                        std::cmp::Ordering::Equal
-                    }
-                })
-                .is_ok()
-        })
-        .count()
-        .to_string()
-        .into()
+    Some(
+        input
+            .ids
+            .iter()
+            .filter(|&id| {
+                // Find the first range that ends after the provided id
+                let partition_index = merged_ranges.partition_point(|range| range.end() < id);
+
+                // Check if the id falls within the found range
+                if let Some(rng) = merged_ranges.get(partition_index)
+                    && rng.contains(id)
+                {
+                    true
+                } else {
+                    false
+                }
+            })
+            .count()
+            .to_string(),
+    )
 }
 
-pub fn part2(mut input: PuzzleInput) -> Option<String> {
-    build_range_lookup(&mut input.ranges)
-        .iter()
-        .map(|range| range.end() - range.start() + 1)
-        .sum::<Id>()
-        .to_string()
-        .into()
+pub fn part2(input: PuzzleInput) -> Option<String> {
+    Some(
+        build_range_lookup(input.ranges)
+            .iter()
+            .map(|range| range.end() - range.start() + 1)
+            .sum::<Id>()
+            .to_string(),
+    )
 }
 
 #[cfg(test)]
